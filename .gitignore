@@ -1,11 +1,10 @@
-Data files (stored on Google Drive)
-.csv
-.dat
+# Data files (stored on Google Drive)
+*.csv
+*.dat
 
-Python
-pycache/
+# Python
+__pycache__/
 *.pyc
 .ipynb_checkpoints/
 .env
 venv/
-
