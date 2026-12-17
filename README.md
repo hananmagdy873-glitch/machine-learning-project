@@ -37,7 +37,7 @@ ML_project/
             final_model.joblib
 ```
 
-Notebook 03 searches for the original `subject*.dat` files under `ML_project/` if the Protocol folder is nested differently. It creates the `outputs` folder automatically.
+Notebook 03 searches for the original `subject*.dat` files under `ML_project/`. If they are not present, its first setup cell downloads the official PAMAP2 archive from UCI and extracts the Protocol recordings into `ML_project/PAMAP2_Dataset/Protocol/`. It creates the `outputs` folder automatically. The first run therefore needs an internet connection and enough free Google Drive storage for the original recordings.
 
 ## Recommended run order
 
