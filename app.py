@@ -8,9 +8,11 @@ st.set_page_config(page_title="PAMAP2 Activity Clustering", page_icon="🏃", la
 st.title("PAMAP2 Human Activity Clustering")
 st.write("Upload a CSV containing the same PCA feature columns used to train the final clustering model.")
 
-MODEL_PATH = Path("artifacts/final_model.joblib")
-if not MODEL_PATH.exists():
-    st.error("Model file not found. Run notebooks/07_final_comparison.ipynb first, then place final_model.joblib in artifacts/.")
+MODEL_CANDIDATES = [Path("artifacts/final_model.joblib"), Path("outputs/results/final_model.joblib")]
+MODEL_PATH = next((path for path in MODEL_CANDIDATES if path.is_file()), None)
+if MODEL_PATH is None:
+    st.error("Model file not found. Run notebook 07, then place final_model.joblib in artifacts/ or outputs/results/.")
+    st.info("Checked: " + ", ".join(str(path) for path in MODEL_CANDIDATES))
     st.stop()
 
 try:
