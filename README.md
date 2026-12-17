@@ -8,7 +8,7 @@ This repository contains the team's PAMAP2 data exploration, cleaning, time-wind
 - `notebooks/02_cleaning.ipynb`: removes duplicates, separates labels from features, removes unsuitable columns, clips outliers, scales features, and creates a balanced sample. It saves cleaned outputs to Google Drive.
 - `notebooks/03_windows_features_pca.ipynb`: loads the original PAMAP2 Protocol `.dat` recordings, handles missing sensor readings, creates time windows, extracts statistical features, clips outliers, removes highly correlated features, scales, applies PCA, and saves the model inputs.
 - `notebooks/05_hierarchical_dbscan_hdbscan.ipynb`: compares Agglomerative, DBSCAN, and HDBSCAN using a parameter grid and clustering metrics.
-- `notebooks/07_final_comparison.ipynb`: uses GridSearchCV to compare K-Means, Bisecting K-Means, GMM, Agglomerative, DBSCAN, and HDBSCAN; evaluates the results and exports a GUI-ready model.
+- `notebooks/07_final_comparison.ipynb`: uses 5-fold GridSearchCV for K-Means, Bisecting K-Means, and GMM; uses a clearly labelled internal ParameterGrid search for Agglomerative, DBSCAN, and HDBSCAN; evaluates all six models and exports a GUI-ready model.
 - `app.py`: Streamlit demo that accepts prepared PCA-window features and displays predicted clusters / activity names.
 
 There is no separate notebook 04 in the current main branch; the K-Means, Bisecting K-Means, and GMM comparison is included in notebook 07.
@@ -47,7 +47,7 @@ Notebook 03 searches for the original `subject*.dat` files under `ML_project/`. 
 4. Run notebook 05 for the hierarchical and density-based model comparison.
 5. Run notebook 07 for the final six-model comparison, metrics, and deployable model.
 
-Notebook 05 uses a direct `ParameterGrid` search for the transductive density/hierarchical algorithms. Notebook 07 applies `GridSearchCV` to all six candidate algorithms with a custom silhouette scorer and a single full-sample split, because these clustering estimators do not share a standard supervised cross-validation/predict workflow.
+Notebook 05 uses a direct `ParameterGrid` search for the hierarchical and density-based algorithms. In notebook 07, K-Means, Bisecting K-Means, and GMM use genuine 5-fold `GridSearchCV`: each fold is fitted on training rows and scored on held-out rows using predicted cluster labels. Agglomerative, DBSCAN, and HDBSCAN do not provide a standard `predict()` method for unseen rows, so they use a separate `ParameterGrid` search scored on the balanced search sample. This is an in-sample internal search, not cross-validation; the notebook labels this distinction explicitly. The activity labels are not used for hyperparameter tuning.
 
 ## Run the GUI
 
