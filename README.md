@@ -77,3 +77,6 @@ The original notebook 07 scores have limitations: preprocessing/PCA are fitted b
 ## GUI tests
 
 GitHub Actions runs a smoke test using a temporary synthetic model and sample CSV. It checks the Streamlit upload/prediction/download path, but is not an end-to-end test of the trained PAMAP2 model. Follow [GUI_TESTING.md](GUI_TESTING.md) to test the actual grouped pipeline with the real `X_windows_raw.csv`.
+
+
+**Scope of the new validation:** the subject-grouped nested validation currently re-evaluates K-Means, the model family used for the deployable GUI pipeline. It does not retroactively make the original six-algorithm comparison leakage-free. The original six-model table remains a separate exploratory comparison; density/hierarchical models that do not implement `predict` need a clearly defined transductive evaluation or a different deployment strategy before claiming subject-held-out prediction performance.
