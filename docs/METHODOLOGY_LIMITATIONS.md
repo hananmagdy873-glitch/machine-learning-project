@@ -36,3 +36,26 @@ The automated test creates a temporary synthetic K-Means bundle and uploads a ti
 6. Regenerate metrics, plots, the GUI model, and this results summary.
 
 Until this is run, the current metrics are useful exploratory comparisons, but should be presented with these limitations rather than as leakage-free generalization estimates.
+
+
+## 6. Leakage-aware implementation added
+
+The branch now includes `scripts/leakage_aware_validation.py`. It reads `X_windows_raw.csv` and `labels_windows.csv`, uses nested `GroupKFold` with `subject_id` as the grouping variable, and performs the following learned transformations inside each training fold:
+
+1. 1st/99th percentile clipping.
+2. Correlation-based feature filtering.
+3. Standard scaling.
+4. PCA retaining 95% of training-fold variance.
+5. K-Means fitting and hyperparameter selection.
+
+The inner search uses only training subjects. Each outer test fold contains held-out subjects and is used once for reporting internal and external metrics. The sample is not balanced using `activity_id`; labels are used only for external metrics and for the final cluster-to-activity interpretation mapping. The saved `final_model_grouped.joblib` is a complete raw-window-feature pipeline.
+
+Run it after notebook 03:
+
+```bash
+python scripts/leakage_aware_validation.py --input-dir outputs --output-dir outputs/results/leakage_aware
+```
+
+It writes outer-fold metrics, a mean/std summary, and the full-data deployment bundle under `outputs/results/leakage_aware/`. The Streamlit app prefers this bundle when present and expects `X_windows_raw.csv`; otherwise it falls back to the original notebook 07 model and its PCA CSV input.
+
+**Important:** this implementation has been added to the repository, but its full PAMAP2 training run and resulting metrics still need to be executed in the project's Colab/runtime environment. No new performance numbers are claimed here.
