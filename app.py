@@ -57,7 +57,7 @@ if not isinstance(cluster_to_activity, dict) or not isinstance(activity_names, d
     st.stop()
 
 st.success(f"Model loaded: {model_name}")
-st.caption(f"Model file: {MODEL_PATH} · Expected PCA features: {len(required)}")
+st.caption(f"Model file: {MODEL_PATH} · Expected input features: {len(required)}")
 input_type = bundle.get("input_type", "pca_window_features")
 if input_type == "raw_window_features":
     input_filename = "X_windows_raw.csv"
