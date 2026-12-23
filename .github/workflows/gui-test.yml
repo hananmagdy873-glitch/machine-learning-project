@@ -5,6 +5,7 @@ on:
     paths:
       - "app.py"
       - "tests/**"
+      - "scripts/**"
       - "requirements.txt"
       - ".github/workflows/gui-test.yml"
   pull_request:
