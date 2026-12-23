@@ -68,7 +68,7 @@ def make_pipeline(random_state=42):
         ("correlation", CorrelationFilter(threshold=0.95)),
         ("scale", StandardScaler()),
         ("pca", PCA(n_components=0.95, svd_solver="full")),
-        ("cluster", KMeans(n_init=10, random_state=random_state)),
+        ("cluster", KMeans(n_init=5, random_state=random_state)),
     ])
 
 
@@ -80,7 +80,7 @@ def silhouette_scorer(estimator, X, y=None):
         return -1.0
     # Bound the quadratic silhouette calculation without using activity labels.
     return float(silhouette_score(
-        transformed, labels, sample_size=min(3000, len(labels)), random_state=42
+        transformed, labels, sample_size=min(800, len(labels)), random_state=42
     ))
 
 
@@ -94,7 +94,7 @@ def main():
     parser.add_argument("--input-dir", type=Path, default=Path("../outputs"))
     parser.add_argument("--output-dir", type=Path, default=Path("../outputs/results/leakage_aware"))
     parser.add_argument("--outer-splits", type=int, default=3)
-    parser.add_argument("--inner-splits", type=int, default=3)
+    parser.add_argument("--inner-splits", type=int, default=2)
     args = parser.parse_args()
 
     raw_path = args.input_dir / "X_windows_raw.csv"
