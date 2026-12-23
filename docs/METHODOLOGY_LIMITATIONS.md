@@ -24,7 +24,7 @@ K-Means, Bisecting K-Means, and GMM use 5-fold `GridSearchCV`. Agglomerative, DB
 
 ## 5. GUI smoke test versus real-model test
 
-The automated test creates a temporary synthetic K-Means bundle and uploads a tiny synthetic CSV. It checks the Streamlit upload/prediction/download path, but does not prove that the real trained PAMAP2 artifact is loadable or that its predictions are correct. Follow [GUI_TESTING.md](../GUI_TESTING.md) with the actual `final_model.joblib` and `X_windows_pca.csv` before the demonstration.
+The automated test creates a temporary synthetic K-Means bundle and uploads a tiny synthetic CSV. It checks the Streamlit upload/prediction/download path, but does not prove that the real trained PAMAP2 artifact is loadable or that its predictions are correct. Follow [GUI_TESTING.md](../GUI_TESTING.md) with the grouped pipeline artifact and `X_windows_raw.csv` before the demonstration.
 
 ## Recommended next experiment
 
