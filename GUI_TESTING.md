@@ -1,6 +1,6 @@
 # GUI Testing Guide (Google Colab)
 
-This guide runs the latest Streamlit GUI from GitHub while reusing the trained model and PCA data stored in Google Drive.
+This guide runs the Streamlit GUI from GitHub with the subject-grouped model and raw window features stored in Google Drive.
 
 ## 1. Mount Google Drive
 
@@ -20,11 +20,9 @@ drive.mount('/content/drive')
 
 If the folder already exists from a previous attempt, remove it first or use `git -C /content/ML_project_repo pull`.
 
-## 3. Install requirements and copy the trained model
+## 3. Train the grouped model and install requirements
 
 Run notebook 03 first to generate raw window features. Then run the new subject-grouped experiment from the repository root:
-
-`/content/drive/MyDrive/ML_project/outputs/results/final_model.joblib`
 
 Then run:
 
@@ -45,7 +43,7 @@ print("grouped model:", Path("outputs/results/leakage_aware/final_model_grouped.
 print("Raw window CSV:", Path("/content/drive/MyDrive/ML_project/outputs/X_windows_raw.csv").is_file())
 ```
 
-All three should print `True`.
+All three checks should print `True`.
 
 ## 4. Start Streamlit
 
