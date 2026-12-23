@@ -59,3 +59,8 @@ python scripts/leakage_aware_validation.py --input-dir outputs --output-dir outp
 It writes outer-fold metrics, a mean/std summary, and the full-data deployment bundle under `outputs/results/leakage_aware/`. The Streamlit app prefers this bundle when present and expects `X_windows_raw.csv`; otherwise it falls back to the original notebook 07 model and its PCA CSV input.
 
 **Important:** this implementation has been added to the repository, but its full PAMAP2 training run and resulting metrics still need to be executed in the project's Colab/runtime environment. No new performance numbers are claimed here.
+
+
+## 7. Scope of the corrected validation
+
+The added nested GroupKFold script validates K-Means only, because K-Means supports prediction for previously unseen windows and is the selected GUI deployment model. The original six-algorithm comparison is retained as an exploratory in-sample/random-fold comparison and must not be described as having been corrected by this script. DBSCAN, HDBSCAN, and Agglomerative clustering do not provide the same straightforward inductive `predict` interface; their evaluation requires a separately specified transductive protocol or an explicit out-of-sample assignment method.
