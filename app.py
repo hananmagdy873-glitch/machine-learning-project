@@ -8,9 +8,8 @@ import streamlit as st
 st.set_page_config(page_title="PAMAP2 Activity Clustering", page_icon="🏃", layout="wide")
 st.title("PAMAP2 Human Activity Clustering")
 st.write(
-    "Upload a CSV containing the same PCA feature columns used to train the final "
-    "clustering model. The app predicts a cluster and maps it to the most common "
-    "activity in that cluster."
+    "Upload a CSV containing the window-feature columns expected by the loaded clustering pipeline. "
+    "The app predicts a cluster and maps it to the most common activity in that cluster."
 )
 
 MODEL_CANDIDATES = [
@@ -21,7 +20,7 @@ MODEL_CANDIDATES = [
 MODEL_PATH = next((path for path in MODEL_CANDIDATES if path.is_file()), None)
 
 if MODEL_PATH is None:
-    st.error("Model file not found. Run notebook 07 first.")
+    st.error("Model file not found. Run notebook 07 or the leakage-aware validation script first.")
     st.info("Expected one of: " + ", ".join(str(path) for path in MODEL_CANDIDATES))
     st.stop()
 
@@ -32,7 +31,7 @@ except Exception as exc:
     st.stop()
 
 if not isinstance(bundle, dict):
-    st.error("The model file has an unexpected format. Re-run notebook 07 to export the model bundle.")
+    st.error("The model file has an unexpected format. Re-run the model-training step to export the model bundle.")
     st.stop()
 
 model = bundle.get("model")
@@ -53,7 +52,7 @@ if not callable(getattr(model, "predict", None)):
     st.stop()
 
 if not isinstance(cluster_to_activity, dict) or not isinstance(activity_names, dict):
-    st.error("The activity-mapping information in the saved model is invalid. Re-run notebook 07.")
+    st.error("The activity-mapping information in the saved model is invalid. Re-run the model-training step.")
     st.stop()
 
 st.success(f"Model loaded: {model_name}")
