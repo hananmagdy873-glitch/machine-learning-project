@@ -1,0 +1,38 @@
+# Methodology and validation limitations
+
+This document records limitations visible in the current notebook workflow. It does not change the experiment or present unrerun results as corrected results.
+
+## 1. Preprocessing is fitted before cross-validation
+
+Notebook 03 fits outlier clipping thresholds, feature selection, `StandardScaler`, and PCA using the complete window dataset before notebook 07 runs 5-fold `GridSearchCV`. Held-out folds have therefore influenced the feature representation and scaling parameters. The current CV scores are not a fully independent estimate of the complete preprocessing-and-clustering pipeline.
+
+**Recommended correction:** put learned preprocessing inside each fold: fit clipping, feature selection, scaling, and PCA on the training fold only, then transform its validation fold. Re-run model selection and regenerate the comparison table and GUI artifact.
+
+## 2. Overlapping windows can cross random folds
+
+Notebook 03 creates 200-sample windows with a 50-sample step (75% overlap). Notebook 07 currently uses shuffled random `KFold` splits. Neighboring windows can be very similar and can land in different folds, making validation easier than testing on genuinely unseen recordings.
+
+**Recommended correction:** retain subject and recording/segment identifiers for every window and use group-aware validation (for example, `GroupKFold` or `GroupShuffleSplit`). Group by subject when the goal is generalization to unseen people, or by session/recording when the goal is generalization to unseen sessions.
+
+## 3. Class-balanced sampling uses ground-truth labels
+
+Notebook 07 constructs its tuning sample by drawing the same number of windows from each `activity_id`. Labels are not clustering features and are not passed to the estimator or silhouette scorer, but sample construction is label-informed. Disclose this when describing the experiment. A complementary label-independent sample would help assess sensitivity to this choice.
+
+## 4. Different tuning procedures are used
+
+K-Means, Bisecting K-Means, and GMM use 5-fold `GridSearchCV`. Agglomerative, DBSCAN, and HDBSCAN use direct `ParameterGrid` search on the fixed sample because they do not expose the same standard `predict()` interface for held-out rows. This is an in-sample internal search and must not be described as cross-validation.
+
+## 5. GUI smoke test versus real-model test
+
+The automated test creates a temporary synthetic K-Means bundle and uploads a tiny synthetic CSV. It checks the Streamlit upload/prediction/download path, but does not prove that the real trained PAMAP2 artifact is loadable or that its predictions are correct. Follow [GUI_TESTING.md](../GUI_TESTING.md) with the actual `final_model.joblib` and `X_windows_pca.csv` before the demonstration.
+
+## Recommended next experiment
+
+1. Preserve subject and recording IDs when generating windows.
+2. Split by the intended generalization unit (subject or recording).
+3. Fit all learned preprocessing only on each training fold.
+4. Use comparable validation groups and document the special handling required for transductive algorithms.
+5. Evaluate the final model on a held-out group not used for tuning.
+6. Regenerate metrics, plots, the GUI model, and this results summary.
+
+Until this is run, the current metrics are useful exploratory comparisons, but should be presented with these limitations rather than as leakage-free generalization estimates.
