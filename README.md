@@ -76,4 +76,4 @@ The original notebook 07 scores have limitations: preprocessing/PCA are fitted b
 
 ## GUI tests
 
-GitHub Actions runs a smoke test using a temporary synthetic model and sample CSV. It checks the Streamlit upload/prediction/download path, but is not an end-to-end test of the trained PAMAP2 model. Follow [GUI_TESTING.md](GUI_TESTING.md) to test the actual saved model with the real `X_windows_pca.csv`.
+GitHub Actions runs a smoke test using a temporary synthetic model and sample CSV. It checks the Streamlit upload/prediction/download path, but is not an end-to-end test of the trained PAMAP2 model. Follow [GUI_TESTING.md](GUI_TESTING.md) to test the actual grouped pipeline with the real `X_windows_raw.csv`.
