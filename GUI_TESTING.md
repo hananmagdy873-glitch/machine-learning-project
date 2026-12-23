@@ -29,8 +29,8 @@ Run notebook 03 first to generate raw window features. Then run the new subject-
 Then run:
 
 ```python
-!python scripts/leakage_aware_validation.py --input-dir /content/drive/MyDrive/ML_project/outputs --output-dir /content/drive/MyDrive/ML_project/outputs/results/leakage_aware
 !pip install -r requirements.txt
+!python scripts/leakage_aware_validation.py --input-dir /content/drive/MyDrive/ML_project/outputs --output-dir /content/drive/MyDrive/ML_project/outputs/results/leakage_aware
 !mkdir -p outputs/results/leakage_aware
 !cp /content/drive/MyDrive/ML_project/outputs/results/leakage_aware/final_model_grouped.joblib outputs/results/leakage_aware/
 ```
@@ -41,7 +41,7 @@ Verify the files:
 from pathlib import Path
 
 print("app.py:", Path("app.py").is_file())
-print("model:", Path("outputs/results/final_model.joblib").is_file())
+print("grouped model:", Path("outputs/results/leakage_aware/final_model_grouped.joblib").is_file())
 print("Raw window CSV:", Path("/content/drive/MyDrive/ML_project/outputs/X_windows_raw.csv").is_file())
 ```
 
@@ -72,8 +72,8 @@ If the page does not open, inspect the server log:
 Download `X_windows_raw.csv` from Google Drive to your computer, then upload it using the app's file uploader.
 
 Expected behavior:
-- The app displays the loaded model name and expected number of PCA features.
-- Uploading the correct PCA CSV displays a success message and prediction preview.
+- The app displays the loaded model name and expected number of input features.
+- Uploading the correct raw-window CSV displays a success message and prediction preview.
 - Activity and cluster distribution charts appear.
 - The Download predictions CSV button downloads the results.
 
