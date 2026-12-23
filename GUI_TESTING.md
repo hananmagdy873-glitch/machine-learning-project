@@ -1,6 +1,6 @@
 # GUI Testing Guide (Google Colab)
 
-This guide runs the latest Streamlit GUI from GitHub while reusing the trained model and PCA data stored in Google Drive.
+This guide runs the Streamlit GUI from GitHub with the subject-grouped model and raw window features stored in Google Drive.
 
 ## 1. Mount Google Drive
 
@@ -20,18 +20,17 @@ drive.mount('/content/drive')
 
 If the folder already exists from a previous attempt, remove it first or use `git -C /content/ML_project_repo pull`.
 
-## 3. Install requirements and copy the trained model
+## 3. Train the grouped model and install requirements
 
-Run notebook 07 first if the final model does not exist yet. The expected Drive file is:
+Run notebook 03 first to generate raw window features. Then run the new subject-grouped experiment from the repository root:
 
-`/content/drive/MyDrive/ML_project/outputs/results/final_model.joblib`
-
-Then run:
+Install the dependencies and run the experiment:
 
 ```python
 !pip install -r requirements.txt
-!mkdir -p outputs/results
-!cp /content/drive/MyDrive/ML_project/outputs/results/final_model.joblib outputs/results/
+!python scripts/leakage_aware_validation.py --input-dir /content/drive/MyDrive/ML_project/outputs --output-dir /content/drive/MyDrive/ML_project/outputs/results/leakage_aware
+!mkdir -p outputs/results/leakage_aware
+!cp /content/drive/MyDrive/ML_project/outputs/results/leakage_aware/final_model_grouped.joblib outputs/results/leakage_aware/
 ```
 
 Verify the files:
@@ -40,11 +39,11 @@ Verify the files:
 from pathlib import Path
 
 print("app.py:", Path("app.py").is_file())
-print("model:", Path("outputs/results/final_model.joblib").is_file())
-print("PCA CSV:", Path("/content/drive/MyDrive/ML_project/outputs/X_windows_pca.csv").is_file())
+print("grouped model:", Path("outputs/results/leakage_aware/final_model_grouped.joblib").is_file())
+print("Raw window CSV:", Path("/content/drive/MyDrive/ML_project/outputs/X_windows_raw.csv").is_file())
 ```
 
-All three should print `True`.
+All three checks should print `True`.
 
 ## 4. Start Streamlit
 
@@ -68,15 +67,15 @@ If the page does not open, inspect the server log:
 
 ## 5. Test the real project data
 
-Download `X_windows_pca.csv` from Google Drive to your computer, then upload it using the app's file uploader.
+Download `X_windows_raw.csv` from Google Drive to your computer, then upload it using the app's file uploader.
 
 Expected behavior:
-- The app displays the loaded model name and expected number of PCA features.
-- Uploading the correct PCA CSV displays a success message and prediction preview.
+- The app displays the loaded model name and expected number of input features.
+- Uploading the correct raw-window CSV displays a success message and prediction preview.
 - Activity and cluster distribution charts appear.
 - The Download predictions CSV button downloads the results.
 
-The app expects PCA-window features, not raw sensor columns and not the original 54-column data.
+The new grouped-validation model expects the raw window-feature columns from `X_windows_raw.csv`; it applies clipping, feature filtering, scaling and PCA internally. It still does not accept individual raw sensor readings. If the new model bundle is absent, the app falls back to the original PCA-input model.
 
 ## 6. Run the automated GUI test
 

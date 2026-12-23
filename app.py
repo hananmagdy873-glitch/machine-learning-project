@@ -8,19 +8,19 @@ import streamlit as st
 st.set_page_config(page_title="PAMAP2 Activity Clustering", page_icon="🏃", layout="wide")
 st.title("PAMAP2 Human Activity Clustering")
 st.write(
-    "Upload a CSV containing the same PCA feature columns used to train the final "
-    "clustering model. The app predicts a cluster and maps it to the most common "
-    "activity in that cluster."
+    "Upload a CSV containing the window-feature columns expected by the loaded clustering pipeline. "
+    "The app predicts a cluster and maps it to the most common activity in that cluster."
 )
 
 MODEL_CANDIDATES = [
+    Path("outputs/results/leakage_aware/final_model_grouped.joblib"),
     Path("artifacts/final_model.joblib"),
     Path("outputs/results/final_model.joblib"),
 ]
 MODEL_PATH = next((path for path in MODEL_CANDIDATES if path.is_file()), None)
 
 if MODEL_PATH is None:
-    st.error("Model file not found. Run notebook 07 first.")
+    st.error("Model file not found. Run notebook 07 or the leakage-aware validation script first.")
     st.info("Expected one of: " + ", ".join(str(path) for path in MODEL_CANDIDATES))
     st.stop()
 
@@ -31,7 +31,7 @@ except Exception as exc:
     st.stop()
 
 if not isinstance(bundle, dict):
-    st.error("The model file has an unexpected format. Re-run notebook 07 to export the model bundle.")
+    st.error("The model file has an unexpected format. Re-run the model-training step to export the model bundle.")
     st.stop()
 
 model = bundle.get("model")
@@ -52,17 +52,29 @@ if not callable(getattr(model, "predict", None)):
     st.stop()
 
 if not isinstance(cluster_to_activity, dict) or not isinstance(activity_names, dict):
-    st.error("The activity-mapping information in the saved model is invalid. Re-run notebook 07.")
+    st.error("The activity-mapping information in the saved model is invalid. Re-run the model-training step.")
     st.stop()
 
 st.success(f"Model loaded: {model_name}")
-st.caption(f"Model file: {MODEL_PATH} · Expected PCA features: {len(required)}")
-st.info(
-    "Input requirement: upload X_windows_pca.csv from the project's outputs folder, "
-    "or another CSV with exactly the same PCA feature columns. Raw sensor data is not accepted."
-)
+st.caption(f"Model file: {MODEL_PATH} · Expected input features: {len(required)}")
+input_type = bundle.get("input_type", "pca_window_features")
+if input_type == "raw_window_features":
+    input_filename = "X_windows_raw.csv"
+    input_description = (
+        "Upload X_windows_raw.csv from the project's outputs folder. "
+        "The saved pipeline performs clipping, feature filtering, scaling and PCA itself."
+    )
+    uploader_label = "Choose raw window-features CSV"
+else:
+    input_filename = "X_windows_pca.csv"
+    input_description = (
+        "Upload X_windows_pca.csv from the project's outputs folder, "
+        "or another CSV with exactly the same PCA feature columns. Raw sensor readings are not accepted."
+    )
+    uploader_label = "Choose PCA features CSV"
 
-uploaded = st.file_uploader("Choose a PCA features CSV", type=["csv"])
+st.info("Input requirement: " + input_description)
+uploaded = st.file_uploader(uploader_label, type=["csv"])
 
 if uploaded is not None:
     try:
@@ -143,4 +155,4 @@ if uploaded is not None:
     except Exception as exc:
         st.error(f"Prediction failed: {exc}")
 else:
-    st.caption("No file uploaded yet. Start with X_windows_pca.csv for the first test.")
+    st.caption(f"No file uploaded yet. Start with {input_filename} for the first test.")

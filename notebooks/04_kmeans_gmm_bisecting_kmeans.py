@@ -1,20 +1,11 @@
-"""
-Person 4: K-Means, GMM, Bisecting K-Means (core logic, no GUI)
+"""Reusable clustering utilities for K-Means, GMM, and Bisecting K-Means.
 
 Input:
-    X: Prepared features from Person 3 (after Scaling/PCA)
-    y: Optional activity labels (used ONLY for evaluation, never as a feature)
+    X: prepared numeric features (for example, scaled or PCA features)
+    y: optional activity labels used only for external evaluation
 
-Algorithms:
-    1. K-Means
-    2. Gaussian Mixture Model (GMM)
-    3. Bisecting K-Means   (newer version of K-Means, bonus B1)
-
-Evaluation:
-    Silhouette (on a sample), Davies-Bouldin, Calinski-Harabasz
-    ARI, NMI, Purity (when an activity label column is chosen)
-
-The desktop app (Person 6) imports this file: person6_gui.py
+This is a Python module, not a Jupyter notebook. The main six-model comparison
+and GUI model export are maintained in notebooks/07_final_comparison.ipynb.
 """
 
 import numpy as np
