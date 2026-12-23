@@ -10,7 +10,8 @@ This repository contains the team's PAMAP2 data exploration, cleaning, time-wind
 - `notebooks/05_hierarchical_dbscan_hdbscan.ipynb`: compares Agglomerative, DBSCAN, and HDBSCAN using a parameter grid and clustering metrics.
 - `notebooks/07_final_comparison.ipynb`: compares six clustering models. K-Means, Bisecting K-Means, and GMM use 5-fold GridSearchCV; Agglomerative, DBSCAN, and HDBSCAN use a separately documented in-sample ParameterGrid search.
 - `notebooks/04_kmeans_gmm_bisecting_kmeans.py`: reusable Python implementation of K-Means, GMM, and Bisecting K-Means (not a notebook and not part of the main notebook run order).
-- `app.py`: Streamlit demo that accepts prepared PCA-window features and displays predicted clusters / activity names.
+- `scripts/leakage_aware_validation.py`: leakage-aware experiment using nested subject-grouped cross-validation; preprocessing is fitted inside each training fold and labels are not used for sampling.
+- `app.py`: Streamlit demo that accepts either raw window features (for the new leakage-aware pipeline) or prepared PCA-window features (for the original model).
 - `docs/RESULTS_SUMMARY.md`: readable summary of the metrics currently saved in notebook 07.
 - `docs/METHODOLOGY_LIMITATIONS.md`: known evaluation limitations and a recommended leakage-resistant validation design.
 
@@ -48,7 +49,8 @@ Generated CSVs, raw `.dat` files, and the trained model are intentionally not co
 2. Run notebook 02 for row-level cleaning and balancing.
 3. Run notebook 03 to generate time-window, scaled, and PCA feature files. This requires original Protocol `.dat` recordings; the 200,000-row sample is not a substitute because it does not preserve the full time sequence.
 4. Run notebook 05 for the hierarchical and density-based model comparison.
-5. Run notebook 07 for the final six-model comparison, metrics, and deployable model.
+5. Run notebook 07 for the original six-model comparison, metrics, and original PCA-input model.
+6. For a subject-held-out validation and a raw-window deployment pipeline, run `python scripts/leakage_aware_validation.py --input-dir outputs --output-dir outputs/results/leakage_aware` after notebook 03. This experiment can take longer because it performs nested grouped cross-validation.
 
 Notebook 05 uses a direct `ParameterGrid` search for hierarchical and density-based algorithms. In notebook 07, K-Means, Bisecting K-Means, and GMM use genuine 5-fold `GridSearchCV`. Agglomerative, DBSCAN, and HDBSCAN do not provide a standard `predict()` method for unseen rows, so they use a separate `ParameterGrid` search scored on the balanced search sample. This is an in-sample internal search, not cross-validation.
 
@@ -62,7 +64,7 @@ Notebook 05 uses a direct `ParameterGrid` search for hierarchical and density-ba
 4. Start the app with `streamlit run app.py`.
 5. Upload `X_windows_pca.csv` or a CSV containing the same PCA feature columns used to fit the saved model.
 
-The app expects prepared PCA-window features; it does not transform raw sensor readings into windows or apply the original scaler/PCA pipeline itself. See [GUI_TESTING.md](GUI_TESTING.md) for a local/Colab test procedure.
+The app automatically prefers `outputs/results/leakage_aware/final_model_grouped.joblib` when it exists. That model accepts `X_windows_raw.csv` and applies its fitted preprocessing pipeline. If it is absent, the app falls back to the original model, which expects `X_windows_pca.csv`. Neither model accepts raw sensor readings; window creation is still performed by notebook 03. See [GUI_TESTING.md](GUI_TESTING.md) for a local/Colab test procedure.
 
 ## Evaluation and interpretation
 
@@ -70,7 +72,7 @@ The notebooks report internal metrics (Silhouette, Davies-Bouldin, Calinski-Hara
 
 The current notebook 07 output ranks HDBSCAN first by mean rank across the three internal metrics. It does not win every metric: DBSCAN has the highest Silhouette, while HDBSCAN has higher NMI and Calinski-Harabasz. The GUI model is selected separately from models that support `predict()`. See [docs/RESULTS_SUMMARY.md](docs/RESULTS_SUMMARY.md).
 
-The reported CV scores have limitations: preprocessing/PCA are fitted before CV, and 75%-overlapping windows are randomly split across folds. A subject/recording-grouped validation with preprocessing fitted inside each fold is recommended before presenting the scores as an unbiased estimate of generalization. Details: [docs/METHODOLOGY_LIMITATIONS.md](docs/METHODOLOGY_LIMITATIONS.md).
+The original notebook 07 scores have limitations: preprocessing/PCA are fitted before CV, and 75%-overlapping windows are randomly split across folds. The new script provides a separate nested GroupKFold experiment grouped by subject, with clipping, correlation filtering, scaling and PCA fitted inside each fold. Treat the two result sets as separate experiments; do not replace the old reported metrics until the new script has completed successfully. Details: [docs/METHODOLOGY_LIMITATIONS.md](docs/METHODOLOGY_LIMITATIONS.md).
 
 ## GUI tests
 
