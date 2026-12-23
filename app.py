@@ -14,6 +14,7 @@ st.write(
 )
 
 MODEL_CANDIDATES = [
+    Path("outputs/results/leakage_aware/final_model_grouped.joblib"),
     Path("artifacts/final_model.joblib"),
     Path("outputs/results/final_model.joblib"),
 ]
@@ -57,12 +58,24 @@ if not isinstance(cluster_to_activity, dict) or not isinstance(activity_names, d
 
 st.success(f"Model loaded: {model_name}")
 st.caption(f"Model file: {MODEL_PATH} · Expected PCA features: {len(required)}")
-st.info(
-    "Input requirement: upload X_windows_pca.csv from the project's outputs folder, "
-    "or another CSV with exactly the same PCA feature columns. Raw sensor data is not accepted."
-)
+input_type = bundle.get("input_type", "pca_window_features")
+if input_type == "raw_window_features":
+    input_filename = "X_windows_raw.csv"
+    input_description = (
+        "Upload X_windows_raw.csv from the project's outputs folder. "
+        "The saved pipeline performs clipping, feature filtering, scaling and PCA itself."
+    )
+    uploader_label = "Choose raw window-features CSV"
+else:
+    input_filename = "X_windows_pca.csv"
+    input_description = (
+        "Upload X_windows_pca.csv from the project's outputs folder, "
+        "or another CSV with exactly the same PCA feature columns. Raw sensor readings are not accepted."
+    )
+    uploader_label = "Choose PCA features CSV"
 
-uploaded = st.file_uploader("Choose a PCA features CSV", type=["csv"])
+st.info("Input requirement: " + input_description)
+uploaded = st.file_uploader(uploader_label, type=["csv"])
 
 if uploaded is not None:
     try:
@@ -143,4 +156,4 @@ if uploaded is not None:
     except Exception as exc:
         st.error(f"Prediction failed: {exc}")
 else:
-    st.caption("No file uploaded yet. Start with X_windows_pca.csv for the first test.")
+    st.caption(f"No file uploaded yet. Start with {input_filename} for the first test.")
