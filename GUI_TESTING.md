@@ -22,16 +22,17 @@ If the folder already exists from a previous attempt, remove it first or use `gi
 
 ## 3. Install requirements and copy the trained model
 
-Run notebook 07 first if the final model does not exist yet. The expected Drive file is:
+Run notebook 03 first to generate raw window features. Then run the new subject-grouped experiment from the repository root:
 
 `/content/drive/MyDrive/ML_project/outputs/results/final_model.joblib`
 
 Then run:
 
 ```python
+!python scripts/leakage_aware_validation.py --input-dir /content/drive/MyDrive/ML_project/outputs --output-dir /content/drive/MyDrive/ML_project/outputs/results/leakage_aware
 !pip install -r requirements.txt
-!mkdir -p outputs/results
-!cp /content/drive/MyDrive/ML_project/outputs/results/final_model.joblib outputs/results/
+!mkdir -p outputs/results/leakage_aware
+!cp /content/drive/MyDrive/ML_project/outputs/results/leakage_aware/final_model_grouped.joblib outputs/results/leakage_aware/
 ```
 
 Verify the files:
@@ -41,7 +42,7 @@ from pathlib import Path
 
 print("app.py:", Path("app.py").is_file())
 print("model:", Path("outputs/results/final_model.joblib").is_file())
-print("PCA CSV:", Path("/content/drive/MyDrive/ML_project/outputs/X_windows_pca.csv").is_file())
+print("Raw window CSV:", Path("/content/drive/MyDrive/ML_project/outputs/X_windows_raw.csv").is_file())
 ```
 
 All three should print `True`.
@@ -68,7 +69,7 @@ If the page does not open, inspect the server log:
 
 ## 5. Test the real project data
 
-Download `X_windows_pca.csv` from Google Drive to your computer, then upload it using the app's file uploader.
+Download `X_windows_raw.csv` from Google Drive to your computer, then upload it using the app's file uploader.
 
 Expected behavior:
 - The app displays the loaded model name and expected number of PCA features.
@@ -76,7 +77,7 @@ Expected behavior:
 - Activity and cluster distribution charts appear.
 - The Download predictions CSV button downloads the results.
 
-The app expects PCA-window features, not raw sensor columns and not the original 54-column data.
+The new grouped-validation model expects the raw window-feature columns from `X_windows_raw.csv`; it applies clipping, feature filtering, scaling and PCA internally. It still does not accept individual raw sensor readings. If the new model bundle is absent, the app falls back to the original PCA-input model.
 
 ## 6. Run the automated GUI test
 
