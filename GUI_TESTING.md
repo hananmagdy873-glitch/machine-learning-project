@@ -24,7 +24,7 @@ If the folder already exists from a previous attempt, remove it first or use `gi
 
 Run notebook 03 first to generate raw window features. Then run the new subject-grouped experiment from the repository root:
 
-Then run:
+Install the dependencies and run the experiment:
 
 ```python
 !pip install -r requirements.txt
