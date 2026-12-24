@@ -1,8 +1,22 @@
-# Motion Decoder (project GUI)
+# PAMAP2 Activity Clustering Project
 
-    pip install -r requirements.txt
-    streamlit run app.py
+This repository contains the data-processing notebooks, clustering experiments, model pipeline, documentation, and Streamlit interface for the PAMAP2 activity-recognition project.
 
-Python 3.10 to 3.13. scikit-learn must stay at 1.6.1, the version that saved the model.
-If notebook 07 is run again, replace model/final_model.joblib and rebuild model/model_info.json
-(it stores the activity mix of every cluster).
+## GUI
+
+The Streamlit application is organized in the `gui/` folder. From the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run gui/app.py
+```
+
+See [gui/README.md](gui/README.md) and [gui/GUI_TESTING.md](gui/GUI_TESTING.md) for GUI setup and testing details.
+
+## Project contents
+
+- `notebooks/`: data exploration, preprocessing, clustering, and model comparison.
+- `pipeline.py`: preprocessing and prediction functions used by the interface.
+- `scripts/`: supporting experiment scripts.
+- `tests/`: tests for project-level scripts and processing.
+- `gui/`: Streamlit app and GUI-specific tests/documentation.

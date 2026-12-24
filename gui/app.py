@@ -1,4 +1,12 @@
-"""Motion Decoder: GUI for the PAMAP2 clustering project.  Run:  streamlit run app.py"""
+"""Motion Decoder GUI. Run from this folder: streamlit run app.py."""
+import base64
+import sys
+from pathlib import Path
+
+# Keep project modules importable after moving the GUI into its own folder.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 import base64
 
 import numpy as np
