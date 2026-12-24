@@ -1,18 +1,9 @@
-# Motion Decoder — GUI
+# GUI
 
-The Streamlit interface for the PAMAP2 activity-clustering project.
-
-From the repository root, install dependencies:
+The Streamlit application is in `app.py`. Launch it from the repository root:
 
 ```bash
-python -m pip install -r requirements.txt
+streamlit run gui/app.py
 ```
 
-Then launch the app from this folder:
-
-```bash
-cd gui
-streamlit run app.py
-```
-
-See [GUI_TESTING.md](GUI_TESTING.md) for testing and troubleshooting instructions.
+GUI-specific tests are in `tests/`; test instructions are in `../docs/GUI_TESTING.md`.

@@ -1,5 +1,4 @@
 """Motion Decoder GUI. Run from this folder: streamlit run app.py."""
-import base64
 import sys
 from pathlib import Path
 
@@ -58,7 +57,7 @@ def name(a):
 
 @st.cache_data
 def demo():
-    return pd.read_csv(P.HERE / "demo_windows.csv")
+    return pd.read_csv(P.DATA_DIR / "demo_windows.csv")
 
 
 def body_svg(feats):
@@ -195,7 +194,7 @@ with shape:
 with upload:
     st.write("A raw PAMAP2 `.dat` recording (one person), or a `.csv` with the 136 window features from notebook 03.")
     up = st.file_uploader("Recording", type=["dat", "csv"])
-    sample = P.HERE / "sample_upload.csv"
+    sample = P.DATA_DIR / "sample_upload.csv"
     if sample.exists():
         st.download_button("Download an example CSV", sample.read_bytes(), "sample_upload.csv", "text/csv")
     if up:

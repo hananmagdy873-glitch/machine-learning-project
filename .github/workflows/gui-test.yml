@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "gui/**"
+      - "data/**"
+      - "models/**"
       - "pipeline.py"
       - "tests/**"
       - "scripts/**"

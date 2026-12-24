@@ -1,22 +1,26 @@
 # PAMAP2 Activity Clustering Project
 
-This repository contains the data-processing notebooks, clustering experiments, model pipeline, documentation, and Streamlit interface for the PAMAP2 activity-recognition project.
+This repository contains the complete PAMAP2 activity-recognition and clustering project.
 
-## GUI
+## Run the GUI
 
-The Streamlit application is organized in the `gui/` folder. From the repository root:
+Install the dependencies from the repository root, then launch Streamlit:
 
 ```bash
 python -m pip install -r requirements.txt
 streamlit run gui/app.py
 ```
 
-See [gui/README.md](gui/README.md) and [gui/GUI_TESTING.md](gui/GUI_TESTING.md) for GUI setup and testing details.
+## Repository structure
 
-## Project contents
+- `data/`: demo and sample input datasets.
+- `models/`: trained model bundle and model metadata.
+- `gui/`: Streamlit application, Streamlit configuration, and GUI-specific tests.
+- `notebooks/`: data exploration, preprocessing, clustering, and model comparison notebooks.
+- `scripts/`: supporting experiment and validation scripts.
+- `tests/`: project-level automated tests.
+- `docs/`: methodology, evaluation, results, and GUI testing documentation.
+- `pipeline.py`: shared preprocessing and prediction functions.
+- `requirements.txt`: Python dependencies.
 
-- `notebooks/`: data exploration, preprocessing, clustering, and model comparison.
-- `pipeline.py`: preprocessing and prediction functions used by the interface.
-- `scripts/`: supporting experiment scripts.
-- `tests/`: tests for project-level scripts and processing.
-- `gui/`: Streamlit app and GUI-specific tests/documentation.
+See [GUI testing](docs/GUI_TESTING.md) for instructions.
