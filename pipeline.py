@@ -7,9 +7,11 @@ import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
-HERE = Path(__file__).parent / "model"
-BUNDLE = joblib.load(HERE / "final_model.joblib")
-INFO = json.loads((HERE / "model_info.json").read_text())
+ROOT = Path(__file__).resolve().parent
+MODEL_DIR = ROOT / "models"
+DATA_DIR = ROOT / "data"
+BUNDLE = joblib.load(MODEL_DIR / "final_model.joblib")
+INFO = json.loads((MODEL_DIR / "model_info.json").read_text())
 PREP = BUNDLE["preprocess"]
 MODEL = BUNDLE["model"]
 PCA_COLS = BUNDLE["feature_columns"]
